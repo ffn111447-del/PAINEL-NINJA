@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NINJA</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#050505;
+    color:white;
+    overflow:hidden;
+}
+
+/* ================= LOGIN ================= */
+
+#login{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#050505;
+}
+
+.login-box{
+    width:285px;
+    padding:25px;
+    text-align:center;
+    background:#0d0d0d;
+    border:2px solid #e00000;
+    border-radius:8px;
+    box-shadow:0 0 30px #000;
+}
+
+.login-box h1{
+    color:#e00000;
+    margin-bottom:18px;
+}
+
+.login-box input{
+    width:100%;
+    padding:11px;
+    margin-bottom:10px;
+    border:1px solid #333;
+    border-radius:5px;
+    background:#181818;
+    color:white;
+    outline:none;
+}
+
+.login-box button{
+    width:100%;
+    padding:11px;
+    border:0;
+    border-radius:5px;
+    background:#e00000;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#error{
+    color:#f33;
+    font-size:11px;
+    margin-top:9px;
+}
+
+/* ================= ÁREA VISUAL ================= */
+
+#arena{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle,#282828,#050505 70%);
+}
+
+.target{
+    position:absolute;
+    width:45px;
+    height:90px;
+}
+
+.t1{
+    left:25%;
+    top:35%;
+}
+
+.t2{
+    left:70%;
+    top:45%;
+}
+
+.t3{
+    left:50%;
+    top:72%;
+}
+
+.head{
+    position:absolute;
+    width:23px;
+    height:23px;
+    left:11px;
+    border-radius:50%;
+    background:#888;
+}
+
+.target-body{
+    position:absolute;
+    width:35px;
+    height:55px;
+    top:27px;
+    left:5px;
+    border-radius:7px;
+    background:#555;
+}
+
+/* ================= ESP ================= */
+
+.esp-box{
+    display:none;
+    position:absolute;
+    width:61px;
+    height:106px;
+    left:-8px;
+    top:-8px;
+    border:2px solid red;
+    pointer-events:none;
+}
+
+.esp-name{
+    display:none;
+    position:absolute;
+    top:-27px;
+    left:50%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    background:#000c;
+    padding:4px 7px;
+    border-radius:4px;
+    font-size:10px;
+    font-weight:bold;
+}
+
+#espLines{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:none;
+    pointer-events:none;
+}
+
+#fov{
+    display:none;
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:180px;
+    height:180px;
+    border:2px solid red;
+    border-radius:50%;
+    box-shadow:0 0 12px #f00;
+    pointer-events:none;
+}
+
+/* ================= PAINEL ================= */
+
+#panel{
+    position:fixed;
+    z-index:1000;
+    width:305px;
+    max-height:80vh;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:#090909;
+    border:2px solid #292929;
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 0 30px #000;
+}
+
+.header{
+    height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#e00000;
+    font-weight:bold;
+    font-size:14px;
+}
+
+.layout{
+    display:flex;
+}
+
+.sidebar{
+    width:82px;
+    flex-shrink:0;
+    padding:7px 5px;
+    background:#0b0b0b;
+    border-right:2px solid #c00000;
+}
+
+.tab{
+    width:100%;
+    padding:10px 3px;
+    margin-bottom:5px;
+    border:0;
+    border-radius:4px;
+    background:transparent;
+    color:#aaa;
+    font-size:9px;
+    cursor:pointer;
+}
+
+.tab.active{
+    background:#e00000;
+    color:white;
+}
+
+.content{
+    flex:1;
+    padding:11px;
+    overflow-y:auto;
+    max-height:calc(80vh - 40px);
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+.title{
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:11px;
+}
+
+/* ================= OPÇÕES ================= */
+
+.option{
+    display:flex;
+    align-items:center;
+    margin-bottom:9px;
+    font-size:11px;
+}
+
+.check{
+    width:24px;
+    height:24px;
+    flex-shrink:0;
+    margin-right:8px;
+    border:0;
+    border-radius:4px;
+    background:#222;
+    color:white;
+    cursor:pointer;
+}
+
+.check.on{
+    background:#e00000;
+    box-shadow:0 0 8px #e0000055;
+}
+
+.check.on::after{
+    content:"✓";
+    font-size:15px;
+    font-weight:bold;
+}
+
+/* ================= FOV ================= */
+
+.range{
+    width:100%;
+    accent-color:#e00000;
+}
+
+.value{
+    margin-top:5px;
+    padding:6px;
+    text-align:center;
+    background:#181818;
+    font-size:10px;
+}
+
+/* ================= BOTÕES ================= */
+
+.main-btn{
+    width:100%;
+    padding:10px;
+    margin-top:9px;
+    border:0;
+    border-radius:4px;
+    background:#e00000;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.status{
+    display:none;
+    margin-top:7px;
+    padding:7px;
+    text-align:center;
+    border:1px solid #d00000;
+    font-size:10px;
+}
+
+/* ================= SENSI ================= */
+
+select{
+    width:100%;
+    padding:9px;
+    margin-bottom:9px;
+    border:1px solid #333;
+    border-radius:4px;
+    background:#181818;
+    color:white;
+}
+
+.result{
+    display:none;
+    margin-top:9px;
+    padding:9px;
+    background:#151515;
+    border:1px solid #333;
+    font-size:10px;
+    line-height:1.7;
+}
+
+/* ================= IA ================= */
+
+.ai-card{
+    padding:15px;
+    margin-bottom:10px;
+    text-align:center;
+    background:#111;
+    border:1px solid #292929;
+    border-radius:6px;
+}
+
+.ai-icon{
+    font-size:35px;
+    margin-bottom:7px;
+}
+
+.ai-title{
+    font-size:14px;
+    font-weight:bold;
+}
+
+.ai-subtitle{
+    margin-top:5px;
+    color:#999;
+    font-size:9px;
+}
+
+.tiktok{
+    margin-top:12px;
+    padding:9px;
+    text-align:center;
+    background:#111;
+    border:1px solid #292929;
+    border-radius:5px;
+    font-size:10px;
+    color:#bbb;
+}
+
+.tiktok b{
+    color:white;
+}
+
+/* ================= BOLA ================= */
+
+#float{
+    position:fixed;
+    z-index:3000;
+    right:18px;
+    bottom:20px;
+    width:55px;
+    height:55px;
+    border:2px solid red;
+    border-radius:50%;
+    background:#080808;
+    color:red;
+    font-size:18px;
+    font-weight:bold;
+    touch-action:none;
+    user-select:none;
+}
+
+@media(max-width:500px){
+
+    #panel{
+        width:295px;
+    }
+
+    .sidebar{
+        width:80px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<div id="login">
+
+    <div class="login-box">
+
+        <h1>NINJA</h1>
+
+        <input
+            id="password"
+            type="password"
+            placeholder="Digite a senha">
+
+        <button onclick="login()">
+            ENTRAR
+        </button>
+
+        <div id="error"></div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= ÁREA DE SIMULAÇÃO ================= -->
+
+<div id="arena">
+
+    <svg id="espLines"></svg>
+
+    <div class="target t1">
+        <div class="esp-box"></div>
+        <div class="esp-name">ALVO_01</div>
+        <div class="head"></div>
+        <div class="target-body"></div>
+    </div>
+
+    <div class="target t2">
+        <div class="esp-box"></div>
+        <div class="esp-name">ALVO_02</div>
+        <div class="head"></div>
+        <div class="target-body"></div>
+    </div>
+
+    <div class="target t3">
+        <div class="esp-box"></div>
+        <div class="esp-name">ALVO_03</div>
+        <div class="head"></div>
+        <div class="target-body"></div>
+    </div>
+
+    <div id="fov"></div>
+
+</div>
+
+
+<!-- ================= PAINEL ================= -->
+
+<div id="panel">
+
+    <div class="header">
+        PAINEL NINJA
+    </div>
+
+    <div class="layout">
+
+        <!-- MENU -->
+
+        <div class="sidebar">
+
+            <button
+                class="tab active"
+                onclick="pagina('combate',this)">
+                🎯<br>Combate
+            </button>
+
+            <button
+                class="tab"
+                onclick="pagina('sensi',this)">
+                📱<br>Sensi
+            </button>
+
+            <button
+                class="tab"
+                onclick="pagina('ia',this)">
+                🤖<br>IA
+            </button>
+
+        </div>
+
+
+        <!-- CONTEÚDO -->
+
+        <div class="content">
+
+
+            <!-- ================= COMBATE ================= -->
+
+            <section
+                id="combate"
+                class="page active">
+
+                <div class="title">
+                    CONTROLES
+                </div>
+
+
+                <div class="option">
+
+                    <button
+                        id="aim"
+                        class="check"
+                        onclick="toggle('aim')">
+                    </button>
+
+                    <span>
+                        Aimbot
+                    </span>
+
+                </div>
+
+
+                <div class="option">
+
+                    <button
+                        id="box"
+                        class="check"
+                        onclick="toggleBox()">
+                    </button>
+
+                    <span>
+                        ESP Caixa
+                    </span>
+
+                </div>
+
+
+                <div class="option">
+
+                    <button
+                        id="name"
+                        class="check"
+                        onclick="toggleName()">
+                    </button>
+
+                    <span>
+                        ESP Name
+                    </span>
+
+                </div>
+
+
+                <div class="option">
+
+                    <button
+                        id="line"
+                        class="check"
+                        onclick="toggleLine()">
+                    </button>
+
+                    <span>
+                        ESP Linha
+                    </span>
+
+                </div>
+
+
+                <div class="option">
+
+                    <button
+                        id="fovCheck"
+                        class="check"
+                        onclick="toggleFov()">
+                    </button>
+
+                    <span>
+                        FOV
+                    </span>
+
+                </div>
+
+
+                <input
+                    id="fovRange"
+                    class="range"
+                    type="range"
+                    min="60"
+                    max="350"
+                    value="180"
+                    oninput="changeFov()">
+
+
+                <div
+                    id="fovValue"
+                    class="value">
+
+                    FOV: 180
+
+                </div>
+
+
+                <button
+                    class="main-btn"
+                    onclick="ativarTudo()">
+
+                    ATIVAR
+
+                </button>
+
+
+                <div
+                    id="status1"
+                    class="status">
+
+                    ✓ Configurações ativadas
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= SENSI ================= -->
+
+            <section
+                id="sensi"
+                class="page">
+
+                <div class="title">
+                    📱 GERAR SENSI
+                </div>
+
+
+                <select id="device">
+
+                    <option>Samsung</option>
+                    <option>Xiaomi</option>
+                    <option>Motorola</option>
+                    <option>iPhone</option>
+                    <option>Realme</option>
+                    <option>Redmi</option>
+                    <option>POCO</option>
+
+                </select>
+
+
+                <select id="model">
+
+                    <option>Modelo padrão</option>
+                    <option>Entrada</option>
+                    <option>Intermediário</option>
+                    <option>Avançado</option>
+
+                </select>
+
+
+                <button
+                    class="main-btn"
+                    onclick="gerarSensi()">
+
+                    GERAR SENSI
+
+                </button>
+
+
+                <div
+                    id="result"
+                    class="result">
+                </div>
+
+            </section>
+
+
+            <!-- ================= IA ================= -->
+
+            <section
+                id="ia"
+                class="page">
+
+                <div class="title">
+                    🤖 IA NINJA
+                </div>
+
+
+                <div class="ai-card">
+
+                    <div class="ai-icon">
+                        🤖
+                    </div>
+
+                    <div class="ai-title">
+                        SENSIBILIDADE IA
+                    </div>
+
+                    <div class="ai-subtitle">
+                        Gere uma configuração aleatória
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="main-btn"
+                    onclick="gerarSensiIA()">
+
+                    ✨ GERAR SENSI COM IA
+
+                </button>
+
+
+                <div
+                    id="iaResult"
+                    class="result">
+                </div>
+
+
+                <div class="tiktok">
+
+                    TikTok:
+                    <b>@mitico10</b>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= BOLA FLUTUANTE ================= -->
+
+<button id="float">
+    N
+</button>
+
+
+<script>
+
+/* ================= LOGIN ================= */
+
+function login(){
+
+    const senha =
+        document.getElementById(
+            "password"
+        ).value;
+
+    if(senha === "Ninja2026"){
+
+        document.getElementById(
+            "login"
+        ).style.display = "none";
+
+    }else{
+
+        document.getElementById(
+            "error"
+        ).textContent =
+        "Senha incorreta!";
+
+    }
+}
+
+
+document
+.getElementById("password")
+.addEventListener(
+    "keydown",
+    function(e){
+
+        if(e.key === "Enter"){
+            login();
+        }
+
+    }
+);
+
+
+/* ================= PÁGINAS ================= */
+
+function pagina(id,button){
+
+    document
+    .querySelectorAll(".page")
+    .forEach(page =>
+        page.classList.remove("active")
+    );
+
+
+    document
+    .getElementById(id)
+    .classList.add("active");
+
+
+    document
+    .querySelectorAll(".tab")
+    .forEach(tab =>
+        tab.classList.remove("active")
+    );
+
+
+    button.classList.add("active");
+}
+
+
+/* ================= TOGGLE ================= */
+
+function toggle(id){
+
+    document
+    .getElementById(id)
+    .classList.toggle("on");
+
+}
+
+
+/* ================= ESP CAIXA ================= */
+
+function toggleBox(){
+
+    const button =
+        document.getElementById("box");
+
+    button.classList.toggle("on");
+
+    atualizarCaixas();
+}
+
+
+function atualizarCaixas(){
+
+    const ativo =
+        document
+        .getElementById("box")
+        .classList.contains("on");
+
+
+    const cx =
+        innerWidth / 2;
+
+    const cy =
+        innerHeight / 2;
+
+
+    document
+    .querySelectorAll(".target")
+    .forEach(target => {
+
+        const r =
+            target.getBoundingClientRect();
+
+
+        const x =
+            r.left + r.width / 2;
+
+        const y =
+            r.top + r.height / 2;
+
+
+        const frente =
+            Math.abs(x-cx) <= 150 &&
+            Math.abs(y-cy) <= 200;
+
+
+        target
+        .querySelector(".esp-box")
+        .style.display =
+            ativo && frente
+            ? "block"
+            : "none";
+
+    });
+}
+
+
+/* ================= ESP NAME ================= */
+
+function toggleName(){
+
+    const button =
+        document.getElementById("name");
+
+    button.classList.toggle("on");
+
+
+    const ativo =
+        button.classList.contains("on");
+
+
+    document
+    .querySelectorAll(".esp-name")
+    .forEach(name => {
+
+        name.style.display =
+            ativo
+            ? "block"
+            : "none";
+
+    });
+}
+
+
+/* ================= ESP LINHA ================= */
+
+function toggleLine(){
+
+    const button =
+        document.getElementById("line");
+
+    button.classList.toggle("on");
+
+
+    const ativo =
+        button.classList.contains("on");
+
+
+    document.getElementById(
+        "espLines"
+    ).style.display =
+        ativo
+        ? "block"
+        : "none";
+
+
+    atualizarLinhas();
+}
+
+
+function atualizarLinhas(){
+
+    const svg =
+        document.getElementById(
+            "espLines"
+        );
+
+
+    svg.innerHTML = "";
+
+
+    if(
+        !document
+        .getElementById("line")
+        .classList.contains("on")
+    ){
+
+        return;
+
+    }
+
+
+    const cx =
+        innerWidth / 2;
+
+    const cy =
+        innerHeight / 2;
+
+
+    document
+    .querySelectorAll(".target")
+    .forEach(target => {
+
+        const r =
+            target.getBoundingClientRect();
+
+
+        const linha =
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "line"
+            );
+
+
+        linha.setAttribute(
+            "x1",
+            cx
+        );
+
+        linha.setAttribute(
+            "y1",
+            cy
+        );
+
+        linha.setAttribute(
+            "x2",
+            r.left + r.width/2
+        );
+
+        linha.setAttribute(
+            "y2",
+            r.top + r.height/2
+        );
+
+        linha.setAttribute(
+            "stroke",
+            "red"
+        );
+
+        linha.setAttribute(
+            "stroke-width",
+            "2"
+        );
+
+
+        svg.appendChild(linha);
+
+    });
+}
+
+
+/* ================= FOV ================= */
+
+function toggleFov(){
+
+    const button =
+        document.getElementById(
+            "fovCheck"
+        );
+
+
+    button.classList.toggle("on");
+
+
+    document.getElementById(
+        "fov"
+    ).style.display =
+
+        button.classList.contains("on")
+        ? "block"
+        : "none";
+}
+
+
+function changeFov(){
+
+    const value =
+        document.getElementById(
+            "fovRange"
+        ).value;
+
+
+    document.getElementById(
+        "fovValue"
+    ).textContent =
+        "FOV: " + value;
+
+
+    const circle =
+        document.getElementById("fov");
+
+
+    circle.style.width =
+        value + "px";
+
+    circle.style.height =
+        value + "px";
+}
+
+
+/* ================= ATIVAR TUDO ================= */
+
+function ativarTudo(){
+
+    [
+        "aim",
+        "box",
+        "name",
+        "line",
+        "fovCheck"
+    ].forEach(id => {
+
+        document
+        .getElementById(id)
+        .classList.add("on");
+
+    });
+
+
+    document
+    .querySelectorAll(".esp-name")
+    .forEach(name =>
+        name.style.display = "block"
+    );
+
+
+    document.getElementById(
+        "espLines"
+    ).style.display = "block";
+
+
+    document.getElementById(
+        "fov"
+    ).style.display = "block";
+
+
+    atualizarCaixas();
+    atualizarLinhas();
+
+
+    document.getElementById(
+        "status1"
+    ).style.display = "block";
+}
+
+
+/* ================= SENSI ================= */
+
+function numeroAleatorio(min,max){
+
+    return Math.floor(
+        Math.random() * (max-min+1)
+    ) + min;
+
+}
+
+
+function gerarSensi(){
+
+    const device =
+        document.getElementById(
+            "device"
+        ).value;
+
+
+    const model =
+        document.getElementById(
+            "model"
+        ).value;
+
+
+    const valores = {
+
+        Samsung:[92,88,82,76,68,60],
+
+        Xiaomi:[96,91,85,78,70,62],
+
+        Motorola:[90,86,80,74,66,58],
+
+        iPhone:[88,84,79,73,67,61],
+
+        Realme:[94,89,83,77,69,63],
+
+        Redmi:[95,90,84,78,71,64],
+
+        POCO:[97,92,86,80,72,65]
+
+    };
+
+
+    const v =
+        valores[device];
+
+
+    const result =
+        document.getElementById(
+            "result"
+        );
+
+
+    result.innerHTML =
+
+        "<b>"+device+
+        " - "+model+
+        "</b><br><br>"+
+
+        "Geral: "+v[0]+
+        "<br>Mira Red Dot: "+v[1]+
+        "<br>Mira 2x: "+v[2]+
+        "<br>Mira 4x: "+v[3]+
+        "<br>Mira AWM: "+v[4]+
+        "<br>Olhadinha: "+v[5];
+
+
+    result.style.display =
+        "block";
+}
+
+
+/* ================= IA ================= */
+
+function gerarSensiIA(){
+
+    const geral =
+        numeroAleatorio(85,100);
+
+
+    const redDot =
+        numeroAleatorio(80,100);
+
+
+    const mira2x =
+        numeroAleatorio(75,95);
+
+
+    const mira4x =
+        numeroAleatorio(65,90);
+
+
+    const awm =
+        numeroAleatorio(50,80);
+
+
+    const olhadinha =
+        numeroAleatorio(60,90);
+
+
+    const result =
+        document.getElementById(
+            "iaResult"
+        );
+
+
+    result.innerHTML = `
+
+        <b>🤖 IA NINJA GEROU:</b>
+
+        <br><br>
+
+        Geral:
+        <b>${geral}</b>
+
+        <br>
+
+        Red Dot:
+        <b>${redDot}</b>
+
+        <br>
+
+        Mira 2x:
+        <b>${mira2x}</b>
+
+        <br>
+
+        Mira 4x:
+        <b>${mira4x}</b>
+
+        <br>
+
+        Mira AWM:
+        <b>${awm}</b>
+
+        <br>
+
+        Olhadinha:
+        <b>${olhadinha}</b>
+
+    `;
+
+
+    result.style.display =
+        "block";
+}
+
+
+/* ================= ATUALIZAÇÃO ================= */
+
+setInterval(
+    function(){
+
+        atualizarCaixas();
+        atualizarLinhas();
+
+    },
+    100
+);
+
+
+/* ================= BOLA FLUTUANTE ================= */
+
+const float =
+    document.getElementById("float");
+
+
+const panel =
+    document.getElementById("panel");
+
+
+let dragging = false;
+let moved = false;
+let ox = 0;
+let oy = 0;
+
+
+float.addEventListener(
+    "pointerdown",
+    function(e){
+
+        dragging = true;
+        moved = false;
+
+
+        const r =
+            float.getBoundingClientRect();
+
+
+        ox =
+            e.clientX-r.left;
+
+        oy =
+            e.clientY-r.top;
+
+
+        float.setPointerCapture(
+            e.pointerId
+        );
+
+    }
+);
+
+
+float.addEventListener(
+    "pointermove",
+    function(e){
+
+        if(!dragging){
+            return;
+        }
+
+
+        moved = true;
+
+
+        let x =
+            e.clientX-ox;
+
+        let y =
+            e.clientY-oy;
+
+
+        x = Math.max(
+            0,
+            Math.min(
+                x,
+                innerWidth-float.offsetWidth
+            )
+        );
+
+
+        y = Math.max(
+            0,
+            Math.min(
+                y,
+                innerHeight-float.offsetHeight
+            )
+        );
+
+
+        float.style.left =
+            x+"px";
+
+        float.style.top =
+            y+"px";
+
+        float.style.right =
+            "auto";
+
+        float.style.bottom =
+            "auto";
+
+    }
+);
+
+
+float.addEventListener(
+    "pointerup",
+    function(){
+
+        if(!moved){
+
+            panel.style.display =
+                panel.style.display === "none"
+                ? "block"
+                : "none";
+
+        }
+
+
+        dragging = false;
+
+    }
+);
+
+
+/* ================= RESIZE ================= */
+
+window.addEventListener(
+    "resize",
+    function(){
+
+        atualizarCaixas();
+        atualizarLinhas();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
